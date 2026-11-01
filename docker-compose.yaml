@@ -1,4 +1,4 @@
-# nginx proxy address - http://172.17.0.1:59088
+# nginx proxy address - http://172.17.0.1:64375
 
 name: tududi
 x-logging: &default-logging
@@ -20,39 +20,17 @@ services:
       CONTAINER_NAME: tududi-app
       HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
       TUDUDI_INTERNAL_SSL_ENABLED: false
-      TUDUDI_USER_PASSWORD: ${APP_ADMIN_PASS:-changeme_admin_password}
       TUDUDI_USER_EMAIL: ${APP_ADMIN_USER:-admin}@${BASE_DOMAIN_NAME:-example.com}
-      TUDUDI_SESSION_SECRET: ${APP_SECRET_KEY:-changeme_secret_key_min_32_chars}
+      TUDUDI_USER_PASSWORD: ${APP_ADMIN_PASS:-replace-with-a-random-password}
+      TUDUDI_SESSION_SECRET: ${APP_SECRET_KEY:-replace-with-a-random-16-byte-hex-string}
     ports:
-      - '172.17.0.1:59088:3002'
+      - '172.17.0.1:64375:3002'
     volumes:
-      - './volumes/data/tududi:/app/backend/db'
+      - './volumes/data/tududi:/app/backend/db:z'
     networks:
       - tududi
-      - proxy
-      - cloudflare
-    labels:
-      - 'traefik.enable=true'
-      - 'cloudflare.enable=true'
-      - 'traefik.docker.network=proxy'
-      - 'cloudflare.service=http://tududi-app:3002'
-      - 'cloudflare.hostname=tududi.${CLOUDFLARE_ZONE_NAME:-}'
-      - 'traefik.http.routers.tududi-app.entrypoints=http'
-      - 'traefik.http.routers.tududi-app-secure.tls=true'
-      - 'traefik.http.routers.tududi-app.rule=Host($(${BASE_HOST_NAME:-$HOSTNAME}))'
-      - 'traefik.http.middlewares.tududi-app-https-redirect.redirectscheme.scheme=https'
-      - 'traefik.http.routers.tududi-app.middlewares=tududi-app-https-redirect'
-      - 'traefik.http.routers.tududi-app-secure.entrypoints=https'
-      - 'traefik.http.routers.tududi-app-secure.rule=Host($(${BASE_HOST_NAME:-$HOSTNAME}))'
-      - 'traefik.http.routers.tududi-app-secure.tls.certresolver=cloudflare'
-      - 'traefik.http.routers.tududi-app-secure.service=tududi-app'
-      - 'traefik.http.services.tududi-app.loadbalancer.server.port=3002'
 
 networks:
   tududi:
     name: tududi
     external: false
-  proxy:
-    external: true
-  cloudflare:
-    external: true
